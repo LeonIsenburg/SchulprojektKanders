@@ -1,11 +1,28 @@
+# Startet die komplette Anwendung: Frontend, Backend und Flyer-Analyser.
+#   docker compose up -d --build
+# Alle drei Container hängen im selben Docker-Netzwerk "kanders" und erreichen
+# sich dort über ihren Dienstnamen (z. B. http://backend:8080).
 name: schulprojektkanders
+
 services:
+  frontend:
+    build:
+      context: ./Frontend
+    ports:
+      - "8080:80"
+    # nginx leitet /api/... an http://backend:8080 weiter (siehe Frontend/nginx.conf).
+    depends_on:
+      - backend
+    networks:
+      - kanders
+    restart: unless-stopped
+
   backend:
     build:
       context: .
       dockerfile: Backend/Dockerfile
     ports:
-      - "127.0.0.1:8081:8080"
+      - "8081:8080"
     environment:
       ASPNETCORE_HTTP_PORTS: "8080"
       ASPNETCORE_ENVIRONMENT: Development
@@ -14,7 +31,41 @@ services:
       Cors__AllowedOrigins__1: "http://localhost:8080"
     volumes:
       - appdb-data:/data
+    networks:
+      - kanders
     restart: unless-stopped
+
+  flyer-analyser:
+    # Ein Container mit KI-Modell (llama-server), Bridge und Weboberfläche.
+    build:
+      context: ./OllamaFlyerAnalyser
+      dockerfile: Dockerfile.allinone
+    ports:
+      - "8000:8000"
+    environment:
+      MLX_MODEL: numind/NuExtract3-GGUF:Q4_K_M
+      MLX_TIMEOUT_SECONDS: ${MLX_TIMEOUT_SECONDS:-900}
+      MLX_MAX_TOKENS: ${MLX_MAX_TOKENS:-16384}
+      MLX_ENABLE_THINKING: ${MLX_ENABLE_THINKING:-true}
+      MLX_THINKING_BUDGET: ${MLX_THINKING_BUDGET:-2048}
+      MLX_TEMPERATURE: ${MLX_TEMPERATURE:-0.2}
+      IMAGE_MAX_EDGE: ${IMAGE_MAX_EDGE:-1280}
+      LLAMA_CTX_SIZE: ${LLAMA_CTX_SIZE:-20480}
+      # "Ans Backend senden" geht direkt über das Docker-Netzwerk an den Backend-Container.
+      BACKEND_URL: http://backend:8080/api/events/import
+      BACKEND_TIMEOUT_SECONDS: ${BACKEND_TIMEOUT_SECONDS:-30}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
+    volumes:
+      - ./OllamaFlyerAnalyser/models:/models:ro
+    depends_on:
+      - backend
+    networks:
+      - kanders
+    restart: unless-stopped
+
+networks:
+  kanders:
+    name: kanders
 
 volumes:
   appdb-data:

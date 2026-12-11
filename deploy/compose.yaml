@@ -1,0 +1,77 @@
+# Produktiv-Setup für einen Linux-Server. Anleitung: DEPLOYMENT.md im Hauptordner.
+# Start (im Ordner deploy):  docker compose up -d --build
+#
+# Nur Caddy ist von außen erreichbar (Port 80/443, HTTPS automatisch).
+# Alle anderen Container sprechen nur im internen Docker-Netz miteinander.
+name: kanders
+
+services:
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN in deploy/.env setzen}
+      FLYER_DOMAIN: ${FLYER_DOMAIN:-}
+      FLYER_USER: ${FLYER_USER:-team}
+      FLYER_PASSWORD_HASH: ${FLYER_PASSWORD_HASH:?FLYER_PASSWORD_HASH in deploy/.env setzen}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - frontend
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ../Frontend
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ..
+      dockerfile: Backend/Dockerfile
+    environment:
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      ConnectionStrings__appdb: "Data Source=/data/app.db"
+    volumes:
+      - appdb-data:/data
+    restart: unless-stopped
+
+  # --- Flyer-Analyser (Profil "flyer", siehe COMPOSE_PROFILES in .env) ---
+  # Ein Container mit KI-Modell (llama-server), Bridge und Weboberfläche.
+  flyer-analyser:
+    build:
+      context: ../OllamaFlyerAnalyser
+      dockerfile: Dockerfile.allinone
+    profiles: [flyer]
+    environment:
+      MLX_MODEL: numind/NuExtract3-GGUF:Q4_K_M
+      MLX_TIMEOUT_SECONDS: ${MLX_TIMEOUT_SECONDS:-900}
+      MLX_MAX_TOKENS: ${MLX_MAX_TOKENS:-16384}
+      MLX_ENABLE_THINKING: ${MLX_ENABLE_THINKING:-true}
+      MLX_THINKING_BUDGET: ${MLX_THINKING_BUDGET:-2048}
+      MLX_TEMPERATURE: ${MLX_TEMPERATURE:-0.2}
+      IMAGE_MAX_EDGE: ${IMAGE_MAX_EDGE:-1280}
+      LLAMA_CTX_SIZE: ${LLAMA_CTX_SIZE:-20480}
+      # Direkt an den Backend-Container im internen Netz, nicht über das Internet.
+      BACKEND_URL: http://backend:8080/api/events/import
+      BACKEND_TIMEOUT_SECONDS: ${BACKEND_TIMEOUT_SECONDS:-30}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
+    volumes:
+      - ../OllamaFlyerAnalyser/models:/models:ro
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  appdb-data:
+  caddy-data:
+  caddy-config:

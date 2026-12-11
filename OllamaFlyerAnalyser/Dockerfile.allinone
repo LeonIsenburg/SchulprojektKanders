@@ -1,0 +1,31 @@
+# Flyer-Analyser als EIN Container: llama-server (KI-Modell) + model-bridge + Weboberfläche.
+# Wird von der compose.yaml im Hauptordner benutzt. Die Modelldateien kommen per Volume nach /models.
+FROM ghcr.io/ggml-org/llama.cpp:server
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PATH=/opt/venv/bin:$PATH \
+    LD_LIBRARY_PATH=/app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3-venv \
+    && rm -rf /var/lib/apt/lists/* \
+    && python3 -m venv /opt/venv \
+    && useradd --create-home --uid 10001 appuser
+
+WORKDIR /srv/analyser
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app ./app
+COPY example-analysis.json analysis.schema.json ./
+COPY scripts/start-allinone.sh /usr/local/bin/start-analyser
+# Falls Git unter Windows CRLF-Zeilenenden eingecheckt hat.
+RUN sed -i 's/\r$//' /usr/local/bin/start-analyser && chmod +x /usr/local/bin/start-analyser
+
+USER appuser
+EXPOSE 8000
+HEALTHCHECK --interval=15s --timeout=5s --start-period=180s --retries=5 \
+    CMD curl -fsS http://127.0.0.1:8080/health && curl -fsS http://127.0.0.1:8000/health || exit 1
+ENTRYPOINT ["/usr/local/bin/start-analyser"]

@@ -6,5 +6,6 @@
 !app/**
 !tests/
 !tests/**
+!scripts/start-allinone.sh
 **/__pycache__/
 **/*.pyc

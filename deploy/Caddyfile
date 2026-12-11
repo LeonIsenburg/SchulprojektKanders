@@ -1,0 +1,29 @@
+# Caddy holt für beide Domains automatisch HTTPS-Zertifikate (Let's Encrypt).
+# Die Werte kommen aus deploy/.env.
+
+# Öffentliche Seite: Frontend + Backend-API (über den nginx im Frontend-Container).
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Das Backend hat noch keine Anmeldung. Damit Fremde keine Events anlegen,
+	# ändern oder löschen können, ist die API von außen nur lesbar.
+	# Neue Events kommen über den Flyer-Analyser (intern, nicht über diese Domain).
+	@write {
+		path /api/*
+		not method GET HEAD OPTIONS
+	}
+	respond @write "Nur Lesezugriff" 403
+
+	reverse_proxy frontend:80
+}
+
+# Flyer-Analyser, mit Passwort geschützt.
+{$FLYER_DOMAIN:flyer.localhost} {
+	basic_auth {
+		{$FLYER_USER} {$FLYER_PASSWORD_HASH}
+	}
+	request_body {
+		max_size 12MB
+	}
+	reverse_proxy flyer-analyser:8000
+}
