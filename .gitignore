@@ -46,3 +46,7 @@ coverage/
 aspire-output/
 
 *.local
+
+*.db
+*.db-shm
+*.db-wal

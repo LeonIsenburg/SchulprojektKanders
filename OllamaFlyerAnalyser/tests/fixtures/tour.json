@@ -1,0 +1,91 @@
+{
+  "name": "Example Tour 2027",
+  "type": "TOUR",
+  "events": [
+    {
+      "date": {
+        "start": "2027-04-07",
+        "end": "",
+        "doorsOpen": ""
+      },
+      "location": {
+        "venue": "Example Hall",
+        "city": "Dublin",
+        "country": ""
+      }
+    },
+    {
+      "date": {
+        "start": "2027-04-09",
+        "end": "",
+        "doorsOpen": ""
+      },
+      "location": {
+        "venue": "Example Arena",
+        "city": "Glasgow",
+        "country": ""
+      }
+    },
+    {
+      "date": {
+        "start": "",
+        "end": "",
+        "doorsOpen": ""
+      },
+      "location": {
+        "venue": "",
+        "city": "Hamburg",
+        "country": ""
+      }
+    },
+    {
+      "date": {
+        "start": "2027-04-12",
+        "end": "",
+        "doorsOpen": ""
+      },
+      "location": {
+        "venue": "",
+        "city": "",
+        "country": ""
+      }
+    },
+    {
+      "date": {
+        "start": "2027-04-14",
+        "end": "",
+        "doorsOpen": ""
+      },
+      "location": {
+        "venue": "Example Hall",
+        "city": "Dublin",
+        "country": ""
+      }
+    }
+  ],
+  "artists": [
+    {
+      "name": "Example Band",
+      "genre": ""
+    }
+  ],
+  "tickets": {
+    "price": "",
+    "currency": "",
+    "presale": false,
+    "url": ""
+  },
+  "organizer": {
+    "name": "",
+    "website": ""
+  },
+  "ageRestriction": "",
+  "description": "Example Band auf der Example Tour 2027 mit Terminen unter anderem in Dublin und Glasgow.",
+  "website": "",
+  "socials": {
+    "instagram": "",
+    "facebook": "",
+    "tiktok": ""
+  },
+  "extraInfo": []
+}

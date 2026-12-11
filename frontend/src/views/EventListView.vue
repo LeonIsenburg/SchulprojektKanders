@@ -35,6 +35,14 @@
     </header>
 
     <main class="flex-1 px-6 pb-14 lg:px-10">
+      <p
+        v-if="error"
+        role="status"
+        class="mb-6 border border-flare/60 px-4 py-3 font-body text-sm text-flare"
+      >
+        {{ error }} &ndash; neuer Versuch in wenigen Sekunden.
+      </p>
+
       <RouterLink
         v-if="nextUp"
         :to="eventRoute(nextUp.id)"
@@ -44,7 +52,7 @@
       >
         <div class="min-w-0">
           <p class="font-body text-xs font-semibold tracking-[0.2em] uppercase">
-            Als Nächstes · {{ nextUp.eventType }}
+            Als Nächstes · {{ typeLabel(nextUp) }}
           </p>
           <h2
             class="mt-3 font-display text-[clamp(2.75rem,8vw,6.5rem)] leading-[0.85] break-words uppercase"
@@ -120,7 +128,19 @@
         </ul>
       </section>
 
-      <div v-if="!filteredEvents.length" class="py-24 text-center">
+      <div v-if="!loaded" class="py-24 text-center">
+        <p class="font-display text-3xl uppercase">Lädt …</p>
+      </div>
+
+      <div v-else-if="!allEvents.length" class="py-24 text-center">
+        <p class="font-display text-3xl uppercase">Noch keine Veranstaltungen</p>
+        <p class="mt-2 font-body text-sm text-ash">
+          Flyer im Analyser auswerten und „Ans Backend senden“ &ndash; neue Termine erscheinen hier
+          automatisch.
+        </p>
+      </div>
+
+      <div v-else-if="!filteredEvents.length" class="py-24 text-center">
         <p class="font-display text-3xl uppercase">Keine Termine</p>
         <p class="mt-2 font-body text-sm text-ash">
           In dieser Kategorie ist gerade nichts geplant.
@@ -154,9 +174,9 @@ let introPlayed = false
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import EventRow from '@/components/EventRow.vue'
-import { listEvents } from '@/data/mockEvents'
+import { useEvents } from '@/data/events'
 import { eventRoute, titleTransitionName } from '@/router'
-import { EVENT_TYPES, type EventDetail, type EventType } from '@/types/event'
+import { EVENT_TYPES, type Event, type EventType } from '@/types/event'
 import {
   countdownOf,
   fallback,
@@ -166,19 +186,24 @@ import {
   plainTime,
   posterDate,
   priceLabelOf,
+  startOf,
   startOfToday,
   titleOf,
+  typeLabel,
+  venueOf,
 } from '@/utils/eventFormat'
 
 const TYPE_LABELS: Record<EventType, string> = {
-  Konzert: 'Konzerte',
-  Party: 'Partys',
-  Festival: 'Festivals',
+  CONCERT: 'Konzerte',
+  PARTY: 'Partys',
+  FESTIVAL: 'Festivals',
+  TOUR: 'Touren',
+  OTHER: 'Sonstige',
 }
 
 const route = useRoute()
 const today = startOfToday()
-const allEvents = listEvents()
+const { events: allEvents, loaded, error } = useEvents()
 
 const playIntro = !introPlayed
 introPlayed = true
@@ -188,17 +213,19 @@ document.title = 'Veranstaltungen · Kanders Events'
 const activeType = computed(() => EVENT_TYPES.find((type) => type === route.query.typ) ?? null)
 
 const filterOptions = computed(() => [
-  { label: 'Alle', type: null, count: allEvents.length, active: activeType.value === null },
+  { label: 'Alle', type: null, count: allEvents.value.length, active: activeType.value === null },
   ...EVENT_TYPES.map((type) => ({
     label: TYPE_LABELS[type],
     type,
-    count: allEvents.filter((event) => event.eventType === type).length,
+    count: allEvents.value.filter((event) => event.type === type).length,
     active: activeType.value === type,
-  })),
+  })).filter((option) => option.count > 0 || option.active),
 ])
 
 const filteredEvents = computed(() =>
-  activeType.value ? allEvents.filter((event) => event.eventType === activeType.value) : allEvents,
+  activeType.value
+    ? allEvents.value.filter((event) => event.type === activeType.value)
+    : allEvents.value,
 )
 
 const upcoming = computed(() => filteredEvents.value.filter((event) => !isPast(event, today)))
@@ -208,9 +235,9 @@ const pastEvents = computed(() =>
 )
 
 const laterGroups = computed(() => {
-  const groups: { key: string; label: string; events: EventDetail[] }[] = []
+  const groups: { key: string; label: string; events: Event[] }[] = []
   for (const event of upcoming.value.slice(1)) {
-    const month = monthOf(event.startDate)
+    const month = monthOf(startOf(event))
     const current = groups.at(-1)
     if (current?.key === month.key) current.events.push(event)
     else groups.push({ ...month, events: [event] })
@@ -223,8 +250,8 @@ const heroFacts = computed(() => {
   if (!event) return []
   return [
     { label: 'Datum', value: posterDate(event) },
-    { label: 'Beginn', value: plainTime(event.startTime) },
-    { label: 'Ort', value: fallback(event.location?.eventLocationName) },
+    { label: 'Beginn', value: plainTime(startOf(event)) },
+    { label: 'Ort', value: fallback(venueOf(event)) },
     { label: 'Eintritt', value: priceLabelOf(event) },
     { label: 'Line-up', value: lineupOf(event) },
   ]
@@ -236,7 +263,7 @@ const displayOrder = computed(
 
 const introClass = playIntro ? 'animate-rise motion-reduce:animate-none' : ''
 
-function introStyle(event: EventDetail) {
+function introStyle(event: Event) {
   if (!playIntro) return undefined
   const index = Math.min(displayOrder.value.get(event.id) ?? 0, 8)
   return { animationDelay: `${index * 70}ms` }

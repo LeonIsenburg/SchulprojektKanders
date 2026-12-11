@@ -11,6 +11,7 @@ public static class EventMapper
     {
         return new EventResponse
         {
+            Id = e.Guid,
             Name = e.Name,
             Type = e.Type,
             Status = e.Status,

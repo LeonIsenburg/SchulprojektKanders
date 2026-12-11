@@ -1,0 +1,35 @@
+{
+  "name": "verbatim-string",
+  "type": ["FESTIVAL", "CONCERT", "TOUR", "OTHER"],
+  "events": [
+    {
+      "date": {
+        "start": "string",
+        "end": "string",
+        "doorsOpen": "string"
+      },
+      "location": {
+        "venue": "verbatim-string",
+        "city": "verbatim-string",
+        "country": "verbatim-string"
+      }
+    }
+  ],
+  "artists": [{"name": "verbatim-string", "genre": "verbatim-string"}],
+  "tickets": {
+    "price": "verbatim-string",
+    "currency": "verbatim-string",
+    "presale": "boolean",
+    "url": "verbatim-string"
+  },
+  "organizer": {"name": "verbatim-string", "website": "verbatim-string"},
+  "ageRestriction": "verbatim-string",
+  "description": "string",
+  "website": "verbatim-string",
+  "socials": {
+    "instagram": "verbatim-string",
+    "facebook": "verbatim-string",
+    "tiktok": "verbatim-string"
+  },
+  "extraInfo": ["string"]
+}

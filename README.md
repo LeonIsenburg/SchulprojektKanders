@@ -55,3 +55,27 @@ Baut die Images und startet alles per Docker Compose:
 - Die Datenbank liegt im Docker-Volume `appdb-data` und bleibt bei Neustarts erhalten.
 
 Nur die Compose-Dateien erzeugen, ohne zu starten: `aspire publish` (Ausgabe in `aspire-output/`).
+
+## Backend mit SQLite direkt in Docker starten
+
+```sh
+docker compose up -d --build
+```
+
+Backend: http://localhost:8081, Swagger: http://localhost:8081/swagger.
+SQLite ist bereits per EF Core angebunden. Beim Start werden die Migrationen
+angewendet. Die Datenbank liegt unter `/data/app.db` im persistenten Volume
+`schulprojektkanders_appdb-data`. Beim ersten Start entsteht eine neue Datenbank;
+die lokale Datei `Backend/app.db` wird nicht importiert.
+
+Logs: `docker compose logs -f backend`.
+Stoppen: `docker compose down` (das Daten-Volume bleibt erhalten).
+
+Um einen separat gestarteten Vite-Server mit diesem Backend zu verbinden,
+vor dem Start `BACKEND_URL=http://localhost:8081` setzen. In PowerShell:
+
+```powershell
+$env:BACKEND_URL = 'http://localhost:8081'
+cd Frontend
+npm run dev
+```

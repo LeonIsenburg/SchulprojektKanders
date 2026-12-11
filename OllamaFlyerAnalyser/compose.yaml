@@ -1,0 +1,27 @@
+services:
+  concert-ai:
+    build: .
+    ports:
+      - "127.0.0.1:${PORT:-8000}:8000"
+    environment:
+      MLX_BASE_URL: ${MLX_BASE_URL:-http://host.docker.internal:8081}
+      MLX_MODEL: ${MLX_MODEL:-numind/NuExtract3-mlx-4bits}
+      MLX_TIMEOUT_SECONDS: ${MLX_TIMEOUT_SECONDS:-600}
+      MLX_MAX_TOKENS: ${MLX_MAX_TOKENS:-16384}
+      MLX_ENABLE_THINKING: ${MLX_ENABLE_THINKING:-true}
+      MLX_THINKING_BUDGET: ${MLX_THINKING_BUDGET:-2048}
+      MLX_TEMPERATURE: ${MLX_TEMPERATURE:-0.2}
+      IMAGE_MAX_EDGE: ${IMAGE_MAX_EDGE:-1280}
+      BACKEND_URL: ${BACKEND_URL:-}
+      BACKEND_TOKEN: ${BACKEND_TOKEN:-}
+      BACKEND_TIMEOUT_SECONDS: ${BACKEND_TIMEOUT_SECONDS:-30}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3

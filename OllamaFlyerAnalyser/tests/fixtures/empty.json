@@ -1,0 +1,25 @@
+{
+  "name": "",
+  "type": "OTHER",
+  "events": [],
+  "artists": [],
+  "tickets": {
+    "price": "",
+    "currency": "",
+    "presale": false,
+    "url": ""
+  },
+  "organizer": {
+    "name": "",
+    "website": ""
+  },
+  "ageRestriction": "",
+  "description": "",
+  "website": "",
+  "socials": {
+    "instagram": "",
+    "facebook": "",
+    "tiktok": ""
+  },
+  "extraInfo": []
+}

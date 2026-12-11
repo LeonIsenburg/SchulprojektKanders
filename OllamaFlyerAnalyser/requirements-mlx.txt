@@ -1,0 +1,4 @@
+# Install on macOS Apple Silicon, not in the Linux Docker image.
+mlx-vlm==0.7.3
+fastapi==0.141.1
+uvicorn==0.54.0
