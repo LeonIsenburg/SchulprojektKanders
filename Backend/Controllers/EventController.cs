@@ -52,6 +52,13 @@ public class EventController : ControllerBase
         }
     }
 
+    // Empfängt das Ergebnis des OllamaFlyerAnalyser ("Ans Backend senden").
+    [HttpPost("import")]
+    public Task<ActionResult<EventResponse>> Import(FlyerImportRequest request)
+    {
+        return Create(request.ToEventRequest());
+    }
+
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<EventResponse>> Update(Guid id, EventRequest request)
     {

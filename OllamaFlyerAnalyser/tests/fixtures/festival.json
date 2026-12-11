@@ -1,0 +1,51 @@
+{
+  "name": "Example Festival",
+  "type": "FESTIVAL",
+  "events": [
+    {
+      "date": {
+        "start": "2026-07-10",
+        "end": "2026-07-12",
+        "doorsOpen": "15:00"
+      },
+      "location": {
+        "venue": "Festwiese Kandern",
+        "city": "Kandern",
+        "country": "Deutschland"
+      }
+    }
+  ],
+  "artists": [
+    {
+      "name": "The Kanders Beats",
+      "genre": "Rock / Punk"
+    },
+    {
+      "name": "DJ Sample",
+      "genre": ""
+    }
+  ],
+  "tickets": {
+    "price": "89,90",
+    "currency": "EUR",
+    "presale": true,
+    "url": "https://tickets.example.org/festival"
+  },
+  "organizer": {
+    "name": "Festival GmbH",
+    "website": "https://festival.example.org"
+  },
+  "ageRestriction": "Ab 16 Jahren",
+  "description": "Example Festival vom 10. bis 12. Juli 2026 auf der Festwiese Kandern mit The Kanders Beats und DJ Sample.",
+  "website": "https://festival.example.org",
+  "socials": {
+    "instagram": "@examplefestival",
+    "facebook": "",
+    "tiktok": ""
+  },
+  "extraInfo": [
+    "Beginn am 2026-07-10: 16:00",
+    "Ende am 2026-07-12: 23:30",
+    "Camping möglich"
+  ]
+}

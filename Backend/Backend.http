@@ -228,3 +228,28 @@ Content-Type: application/json
 
 ###
 GET {{Backend_HostAddress}}/api/events/00000000-0000-0000-0000-00000000abcd
+
+###
+# @name importFlyer
+# Format des OllamaFlyerAnalyser ("Ans Backend senden")
+POST {{Backend_HostAddress}}/api/events/import
+Content-Type: application/json
+
+{
+  "name": "Example Festival",
+  "type": "FESTIVAL",
+  "events": [
+    {
+      "date": { "start": "2026-07-10", "end": "2026-07-12", "doorsOpen": "15:00" },
+      "location": { "venue": "Festwiese Kandern", "city": "Kandern", "country": "Deutschland" }
+    }
+  ],
+  "artists": [ { "name": "The Kanders Beats", "genre": "Rock / Punk" } ],
+  "tickets": { "price": "89,90", "currency": "EUR", "presale": true, "url": "https://tickets.example.org/festival" },
+  "organizer": { "name": "Festival GmbH", "website": "https://festival.example.org" },
+  "ageRestriction": "Ab 16 Jahren",
+  "description": "",
+  "website": "",
+  "socials": { "instagram": "", "facebook": "", "tiktok": "" },
+  "extraInfo": [ "Camping möglich" ]
+}

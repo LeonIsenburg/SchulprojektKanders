@@ -1,0 +1,255 @@
+{
+  "$defs": {
+    "Artist": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 2000,
+          "title": "Name",
+          "type": "string"
+        },
+        "genre": {
+          "maxLength": 2000,
+          "title": "Genre",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "genre"
+      ],
+      "title": "Artist",
+      "type": "object"
+    },
+    "Event": {
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "$ref": "#/$defs/EventDate"
+        },
+        "location": {
+          "$ref": "#/$defs/Location"
+        }
+      },
+      "required": [
+        "date",
+        "location"
+      ],
+      "title": "Event",
+      "type": "object"
+    },
+    "EventDate": {
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "maxLength": 2000,
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "maxLength": 2000,
+          "title": "End",
+          "type": "string"
+        },
+        "doorsOpen": {
+          "pattern": "^$|^([01][0-9]|2[0-3]):[0-5][0-9]$",
+          "title": "Doorsopen",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "doorsOpen"
+      ],
+      "title": "EventDate",
+      "type": "object"
+    },
+    "Location": {
+      "additionalProperties": false,
+      "properties": {
+        "venue": {
+          "maxLength": 2000,
+          "title": "Venue",
+          "type": "string"
+        },
+        "city": {
+          "maxLength": 2000,
+          "title": "City",
+          "type": "string"
+        },
+        "country": {
+          "maxLength": 2000,
+          "title": "Country",
+          "type": "string"
+        }
+      },
+      "required": [
+        "venue",
+        "city",
+        "country"
+      ],
+      "title": "Location",
+      "type": "object"
+    },
+    "Organizer": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 2000,
+          "title": "Name",
+          "type": "string"
+        },
+        "website": {
+          "maxLength": 2000,
+          "title": "Website",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "website"
+      ],
+      "title": "Organizer",
+      "type": "object"
+    },
+    "Socials": {
+      "additionalProperties": false,
+      "properties": {
+        "instagram": {
+          "maxLength": 2000,
+          "title": "Instagram",
+          "type": "string"
+        },
+        "facebook": {
+          "maxLength": 2000,
+          "title": "Facebook",
+          "type": "string"
+        },
+        "tiktok": {
+          "maxLength": 2000,
+          "title": "Tiktok",
+          "type": "string"
+        }
+      },
+      "required": [
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "title": "Socials",
+      "type": "object"
+    },
+    "Tickets": {
+      "additionalProperties": false,
+      "properties": {
+        "price": {
+          "maxLength": 2000,
+          "title": "Price",
+          "type": "string"
+        },
+        "currency": {
+          "maxLength": 2000,
+          "title": "Currency",
+          "type": "string"
+        },
+        "presale": {
+          "title": "Presale",
+          "type": "boolean"
+        },
+        "url": {
+          "maxLength": 2000,
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "price",
+        "currency",
+        "presale",
+        "url"
+      ],
+      "title": "Tickets",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "maxLength": 2000,
+      "title": "Name",
+      "type": "string"
+    },
+    "type": {
+      "enum": [
+        "FESTIVAL",
+        "CONCERT",
+        "TOUR",
+        "OTHER"
+      ],
+      "title": "Type",
+      "type": "string"
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/Event"
+      },
+      "title": "Events",
+      "type": "array"
+    },
+    "artists": {
+      "items": {
+        "$ref": "#/$defs/Artist"
+      },
+      "title": "Artists",
+      "type": "array"
+    },
+    "tickets": {
+      "$ref": "#/$defs/Tickets"
+    },
+    "organizer": {
+      "$ref": "#/$defs/Organizer"
+    },
+    "ageRestriction": {
+      "maxLength": 2000,
+      "title": "Agerestriction",
+      "type": "string"
+    },
+    "description": {
+      "maxLength": 2000,
+      "title": "Description",
+      "type": "string"
+    },
+    "website": {
+      "maxLength": 2000,
+      "title": "Website",
+      "type": "string"
+    },
+    "socials": {
+      "$ref": "#/$defs/Socials"
+    },
+    "extraInfo": {
+      "items": {
+        "maxLength": 2000,
+        "type": "string"
+      },
+      "title": "Extrainfo",
+      "type": "array"
+    }
+  },
+  "required": [
+    "name",
+    "type",
+    "events",
+    "artists",
+    "tickets",
+    "organizer",
+    "ageRestriction",
+    "description",
+    "website",
+    "socials",
+    "extraInfo"
+  ],
+  "title": "EventAnalysis",
+  "type": "object"
+}

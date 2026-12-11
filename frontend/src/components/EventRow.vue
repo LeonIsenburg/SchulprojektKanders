@@ -12,13 +12,13 @@
 
       <div class="text-center">
         <p class="font-body text-[0.65rem] tracking-[0.2em] text-ash uppercase">
-          {{ weekdayShort(event.startDate) }}
+          {{ weekdayShort(start) }}
         </p>
         <p class="font-display text-4xl leading-none sm:text-5xl">
-          {{ dayOfMonth(event.startDate) }}
+          {{ dayOfMonth(start) }}
         </p>
         <p class="mt-1 font-body text-xs font-semibold tracking-[0.2em] text-flare uppercase">
-          {{ monthShort(event.startDate) }}
+          {{ monthShort(start) }}
         </p>
         <p v-if="isMultiDay(event)" class="mt-0.5 font-body text-[0.65rem] text-ash">
           bis {{ shortDate(endDateOf(event)) }}
@@ -27,11 +27,10 @@
 
       <div class="min-w-0">
         <p class="truncate font-body text-xs tracking-[0.2em] text-ash uppercase">
-          {{ event.eventType }}
-          <template v-if="event.location?.eventLocationName">
-            &mdash; {{ event.location.eventLocationName }}
-          </template>
-          · {{ plainTime(event.startTime) }}
+          {{ typeLabel(event) }}
+          <template v-if="venueOf(event)"> &mdash; {{ venueOf(event) }} </template>
+          <template v-if="plainTime(start) !== EMPTY"> · {{ plainTime(start) }}</template>
+          <template v-if="event.dates.length > 1"> · {{ event.dates.length }} Termine</template>
         </p>
         <h3
           class="mt-1 font-display text-[clamp(1.5rem,3vw,2.25rem)] leading-tight break-words uppercase transition-colors group-hover:text-flare group-focus-visible:text-flare"
@@ -75,7 +74,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { eventRoute, titleTransitionName } from '@/router'
-import type { EventDetail } from '@/types/event'
+import type { Event } from '@/types/event'
 import {
   dayOfMonth,
   EMPTY,
@@ -88,13 +87,17 @@ import {
   priceLabelOf,
   relativeLabel,
   shortDate,
+  startOf,
   subtitleOf,
   titleOf,
+  typeLabel,
+  venueOf,
   weekdayShort,
 } from '@/utils/eventFormat'
 
-const props = defineProps<{ event: EventDetail; today: Date }>()
+const props = defineProps<{ event: Event; today: Date }>()
 
+const start = computed(() => startOf(props.event))
 const past = computed(() => isPast(props.event, props.today))
 const subtitle = computed(() => subtitleOf(props.event))
 const genres = computed(() => genresOf(props.event).slice(0, 3))

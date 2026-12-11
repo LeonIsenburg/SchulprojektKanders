@@ -4,6 +4,8 @@ namespace Backend.Models.Responses;
 
 public class EventResponse
 {
+    public required Guid Id {get; set;}
+
     public required string Name {get; set;}
 
     public required EventType Type {get; set;}

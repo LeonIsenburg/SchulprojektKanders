@@ -47,11 +47,11 @@ router.afterEach(async () => {
   finishViewTransition = null
 })
 
-export function eventRoute(id: number) {
+export function eventRoute(id: string) {
   return { name: 'event-detail', params: { id } }
 }
 
-export function titleTransitionName(event: { id: number }): string {
+export function titleTransitionName(event: { id: string }): string {
   return `event-title-${event.id}`
 }
 

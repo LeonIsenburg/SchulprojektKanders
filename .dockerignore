@@ -1,0 +1,13 @@
+**/bin
+**/obj
+**/node_modules
+**/.git
+**/.idea
+**/.env
+**/.env.*
+**/*.db
+**/*.db-shm
+**/*.db-wal
+Frontend
+OllamaFlyerAnalyser
+aspire-output

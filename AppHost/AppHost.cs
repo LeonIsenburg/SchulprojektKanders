@@ -8,7 +8,7 @@ builder.AddDockerComposeEnvironment("compose")
 var backend = builder.AddProject<Projects.Backend>("backend")
     .WithExternalHttpEndpoints()
     .WithHttpHealthCheck("/health")
-    .WithUrlForEndpoint("https", _ => new() { Url = "/swagger", DisplayText = "Swagger" });
+    .WithUrlForEndpoint("http", _ => new() { Url = "/swagger", DisplayText = "Swagger" });
 
 if (builder.ExecutionContext.IsRunMode)
 {
@@ -31,7 +31,7 @@ else
 #pragma warning disable ASPIREJAVASCRIPT001
 builder.AddViteApp("frontend", "../Frontend")
     .WithReference(backend)
-    .WithEnvironment("BACKEND_URL", backend.GetEndpoint("https"))
+    .WithEnvironment("BACKEND_URL", backend.GetEndpoint("http"))
     .WaitFor(backend)
     .WithExternalHttpEndpoints()
     .PublishAsStaticWebsite("/api", backend)

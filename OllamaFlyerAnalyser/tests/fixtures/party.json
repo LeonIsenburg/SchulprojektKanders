@@ -1,0 +1,45 @@
+{
+  "name": "Clubnacht",
+  "type": "OTHER",
+  "events": [
+    {
+      "date": {
+        "start": "2026-10-03",
+        "end": "",
+        "doorsOpen": ""
+      },
+      "location": {
+        "venue": "",
+        "city": "",
+        "country": ""
+      }
+    }
+  ],
+  "artists": [
+    {
+      "name": "DJ Example",
+      "genre": "Electronic"
+    }
+  ],
+  "tickets": {
+    "price": "",
+    "currency": "",
+    "presale": false,
+    "url": ""
+  },
+  "organizer": {
+    "name": "",
+    "website": ""
+  },
+  "ageRestriction": "",
+  "description": "",
+  "website": "",
+  "socials": {
+    "instagram": "",
+    "facebook": "",
+    "tiktok": ""
+  },
+  "extraInfo": [
+    "Beginn am 2026-10-03: 22:00"
+  ]
+}
